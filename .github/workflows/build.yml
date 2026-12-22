@@ -1,0 +1,39 @@
+name: Build Discord BannerStudio IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      decrypted_ipa_url:
+        description: 'Direct download URL to decrypted Discord .ipa'
+        required: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos & Cyan
+        run: |
+          brew install ldid dpkg python3
+          git clone --recursive https://github.com $HOME/theos
+          pip3 install --break-system-packages https://github.com
+
+      - name: Compile BannerStudio Tweak
+        env:
+          THEOS: ${{ env.HOME }}/theos
+        run: |
+          make package FINALPACKAGE=1
+          DEB_FILE=$(ls packages/*.deb | head -n 1)
+          echo "DEB_FILE=$DEB_FILE" >> $GITHUB_ENV
+
+      - name: Download & Inject into Discord IPA
+        run: |
+          curl -L "${{ github.event.inputs.decrypted_ipa_url }}" -o Discord_Base.ipa
+          cyan -i Discord_Base.ipa -o Discord_BannerStudio.ipa -f "$DEB_FILE"
+
+      - name: Upload Ready-to-Sign IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Discord_BannerStudio_IPA
+          path: Discord_BannerStudio.ipa
