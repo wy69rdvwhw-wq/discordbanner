@@ -1,0 +1,9 @@
+Package: com.custom.bannerstudio
+Name: BannerStudio
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Auto-matched Nitro shadow-fade & Tumblr mask studio inside Discord
+Maintainer: You
+Author: You
+Section: Tweaks
+Depends: mobilesubstrate
